@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BYOW</title>
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #111; color: #ddd;
+                 font-family: system-ui, sans-serif; }
+    #bar { height: 36px; display: flex; align-items: center; gap: 16px;
+           padding: 0 14px; font-size: 14px; box-sizing: border-box; }
+    #bar b { color: #fff; }
+    #status { color: #9a9; margin-left: auto; }
+    #game { height: calc(100% - 36px); }
+    #credit { position: fixed; right: 10px; bottom: 6px; font-size: 11px; }
+    #credit a { color: #777; }
+  </style>
+</head>
+<body>
+  <div id="bar">
+    <b>BYOW</b>
+    <span>Click the game window first, then use the keyboard. N = new game, L = load, WASD to move, :Q to save &amp; quit.</span>
+    <span id="status">Loading Java…</span>
+  </div>
+  <div id="game"></div>
+  <div id="credit"><a href="https://cheerpj.com" target="_blank" rel="noopener">Built with CheerpJ</a></div>
+
+  <script type="module">
+    const status = document.getElementById("status");
+    // Works both at http://localhost:8080/ and at https://<user>.github.io/<repo>/
+    const dir = location.pathname.replace(/[^/]*$/, "");
+    await cheerpjInit({
+      version: 17,
+      // Saves (seed.txt, avatar.txt) go to CheerpJ's /files/, kept in this browser between visits.
+      javaProperties: ["byow.saveDir=/files"],
+      preloadProgress: (done, total) => {
+        status.textContent = "Loading Java… " + Math.round(done * 100 / total) + "%";
+      },
+    });
+    cheerpjCreateDisplay(-1, -1, document.getElementById("game"));
+    status.textContent = "Running";
+    await cheerpjRunJar("/app" + dir + "byow.jar");
+    status.textContent = "Game closed. Reload the page to play again.";
+  </script>
+</body>
+</html>
